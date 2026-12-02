@@ -102,6 +102,12 @@ uv run list_envs
 
 Example code for deploying trained policies on the real Booster K1 is coming soon.
 
+## License
+
+The code in this repository is licensed under the [Apache License 2.0](LICENSE).
+
+The motion datasets on Hugging Face are derived from third-party motion capture data and keep their original licenses, which may restrict commercial use. See each dataset card for details.
+
 ## Hungry for more?
 
 booster_mjlab is a whIRLwind project. Our mission is to push the boundaries of robotics and AI in robot football. We are always looking for interested students or collaboration partners to join us. Learn more at [whirlwind.team](https://whirlwind.team).
