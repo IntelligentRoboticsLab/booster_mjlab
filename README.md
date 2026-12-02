@@ -2,8 +2,8 @@
 
 # booster_mjlab
 
-booster_mjlab is an [mjlab](https://github.com/mujocolab/mjlab) integration for the Booster K1.
-It provides the K1 robot model, velocity and motion-tracking tasks, and an [Adversarial Motion Priors](https://arxiv.org/abs/2104.02180) (AMP) training pipeline that learns natural-looking gaits from motion capture data.
+booster_mjlab is an [mjlab](https://github.com/mujocolab/mjlab) integration for the Booster K1 and T1.
+It provides the K1 and T1 robot models (both serial and parallel-linkage ankle variants), velocity and motion-tracking tasks, and an [Adversarial Motion Priors](https://arxiv.org/abs/2104.02180) (AMP) training pipeline that learns natural-looking gaits from motion capture data.
 
 Real-robot and simulation demos are on the [project page](https://intelligentroboticslab.github.io/booster_mjlab/),
 which also runs the velocity policy live in the browser (MuJoCo WebAssembly + the exported network).
@@ -28,11 +28,15 @@ The last command syncs the environment and prints every registered task.
 
 ### 1. Velocity Tracking
 
-Train a Booster K1 to follow velocity commands on flat terrain. The reward has been tuned to work together with AMP reference motions.
-The default [motion dataset](https://huggingface.co/datasets/whirlwind-ams/lafan_locomotion_k1) contains a few locomotion clips retargeted from [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset).
+Train a Booster K1 or T1 to follow velocity commands on flat terrain. The reward has been tuned to work together with AMP reference motions.
+By default, K1 AMP tasks use [lafan_locomotion_k1](https://huggingface.co/datasets/whirlwind-ams/lafan_locomotion_k1) (retargeted from [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset)) and T1 AMP tasks use [amass_booster_t1](https://huggingface.co/datasets/whirlwind-ams/amass_booster_t1) (retargeted from AMASS).
 
 ```bash
+# Booster K1
 uv run train Mjlab-Velocity-Flat-Amp-DA-Muon-Booster-K1 --env.scene.num-envs 4096
+
+# Booster T1 (with stacked actor observation history)
+uv run train Mjlab-Velocity-Flat-Amp-DA-History-Muon-Booster-T1 --env.scene.num-envs 4096
 ```
 
 Evaluate a policy while training (fetches latest checkpoint from Weights & Biases):
@@ -51,11 +55,11 @@ actor and critic weight matrices. Drop `Muon` from the task ID for the Adam vari
 
 ### 2. Motion Imitation
 
-Train a Booster K1 to track motion capture clips on flat terrain. Motions are managed as WandB artifacts;
+Train a Booster K1 or T1 to track motion capture clips on flat terrain. Motions are managed as WandB artifacts;
 see [Preparing Motions for Tracking](docs/motion_preparation.md) for converting and uploading GMR (`.pkl`)
 or BeyondMimic (`.csv`) clips.
 
-Once a motion is uploaded, train and evaluate with:
+Once a motion is uploaded, train and evaluate with (swap `Booster-K1` for `Booster-T1` for the T1):
 
 ```bash
 uv run train Mjlab-Tracking-Flat-Booster-K1 --registry-name your-org/motion_upload/motion-tracking:v0 --env.scene.num-envs 4096
@@ -90,8 +94,9 @@ dataset, retargeted onto the parallel-ankle K1:
 
 ## Tasks
 
-Velocity tasks come in `Flat` and `Rough` terrain variants, optionally with `-Amp-` (motion prior) and
-`-DA-` (symmetry data augmentation). Tasks suffixed `-Parallel` use the parallel-linkage ankle model of the K1.
+Velocity tasks come in `Flat` and `Rough` terrain variants for both `Booster-K1` and `Booster-T1`, optionally with
+`-Amp-` (motion prior), `-DA-` (symmetry data augmentation), `-History-` (stacked actor observation history on T1),
+and `-Muon-` (Muon optimizer). Tasks suffixed `-Parallel` use the parallel-linkage ankle models of the K1 and T1.
 Tracking tasks run on flat terrain. List them all with:
 
 ```bash
@@ -100,7 +105,7 @@ uv run list_envs
 
 ## Deployment
 
-Example code for deploying trained policies on the real Booster K1 is coming soon.
+Example code for deploying trained policies on the real Booster K1 and T1 is coming soon.
 
 ## License
 

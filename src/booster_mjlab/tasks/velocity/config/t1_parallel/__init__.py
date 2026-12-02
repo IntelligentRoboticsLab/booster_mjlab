@@ -4,7 +4,7 @@ from mjlab.tasks.registry import register_mjlab_task
 
 from booster_mjlab.rl.runner import BoosterOnPolicyRunner
 from booster_mjlab.tasks.velocity.config._amp_wrapper import with_amp_obs_group
-from booster_mjlab.tasks.velocity.config.parallel_ankle import with_parallel_amp_joints
+from booster_mjlab.tasks.velocity.config.t1.env_cfgs import with_head_only_posture
 from booster_mjlab.tasks.velocity.rl.runner import VelocityAmpOnPolicyRunner
 
 from .env_cfgs import (
@@ -23,7 +23,7 @@ from .rl_cfg import (
 
 
 def _with_amp_reset_cfg(env_cfg, runner_cfg):
-    return with_parallel_amp_joints(
+    return with_head_only_posture(
         with_amp_obs_group(
             env_cfg,
             dataset_root=runner_cfg.dataset_root,
@@ -32,8 +32,8 @@ def _with_amp_reset_cfg(env_cfg, runner_cfg):
             augmentations=runner_cfg.dataset_augmentations,
             dataset_transform=runner_cfg.dataset_transform,
             include_base_lin_vel=True,
-        ),
-        T1_PARALLEL_AMP_JOINT_NAMES,
+            amp_joint_names=T1_PARALLEL_AMP_JOINT_NAMES,
+        )
     )
 
 

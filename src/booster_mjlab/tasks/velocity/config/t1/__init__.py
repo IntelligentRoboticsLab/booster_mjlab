@@ -11,6 +11,7 @@ from .env_cfgs import (
     booster_t1_flat_env_cfg,
     booster_t1_flat_history_env_cfg,
     booster_t1_rough_env_cfg,
+    with_head_only_posture,
 )
 from .rl_cfg import (
     booster_t1_amp_ppo_runner_cfg,
@@ -22,14 +23,16 @@ from .rl_cfg import (
 
 
 def _with_amp_reset_cfg(env_cfg, runner_cfg):
-    return with_amp_obs_group(
-        env_cfg,
-        dataset_root=runner_cfg.dataset_root,
-        speed_factor=runner_cfg.speed_factor,
-        dataset_weights=runner_cfg.dataset_weights,
-        augmentations=runner_cfg.dataset_augmentations,
-        include_base_lin_vel=True,
-        amp_joint_names=T1_AMP_JOINT_NAMES,
+    return with_head_only_posture(
+        with_amp_obs_group(
+            env_cfg,
+            dataset_root=runner_cfg.dataset_root,
+            speed_factor=runner_cfg.speed_factor,
+            dataset_weights=runner_cfg.dataset_weights,
+            augmentations=runner_cfg.dataset_augmentations,
+            include_base_lin_vel=True,
+            amp_joint_names=T1_AMP_JOINT_NAMES,
+        )
     )
 
 

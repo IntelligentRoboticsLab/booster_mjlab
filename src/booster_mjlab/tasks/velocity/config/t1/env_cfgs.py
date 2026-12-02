@@ -70,13 +70,32 @@ def make_t1_cfg(cfg: ManagerBasedRlEnvCfg) -> ManagerBasedRlEnvCfg:
     # Low enough that slow walking commands are still rewarded for stepping.
     cfg.rewards["air_time"].params["command_threshold"] = 0.05
 
-    # The posture penalty only keeps the head still: the arms follow the style
-    # reward (T1_AMP_JOINT_NAMES) instead of being pulled to the default pose.
+    # T1 head joints are AAHead_yaw and Head_pitch; replace the K1 head regex while
+    # keeping arm posture regularization active on non-AMP tasks.
+    posture = cfg.rewards["upper_body_posture"].params
+    posture["asset_cfg"].joint_names = tuple(
+        _T1_HEAD if expr == r"Head_.*" else expr
+        for expr in posture["asset_cfg"].joint_names
+    )
+    for regime in ("std_standing", "std_walking", "std_running"):
+        posture[regime] = {
+            (_T1_HEAD if expr == r"Head_.*" else expr): std
+            for expr, std in posture[regime].items()
+        }
+
+    return cfg
+
+
+def with_head_only_posture(cfg: ManagerBasedRlEnvCfg) -> ManagerBasedRlEnvCfg:
+    """Restrict upper-body posture penalty to the head.
+
+    Used by AMP tasks so the arms follow the style reward (``T1_AMP_JOINT_NAMES``)
+    instead of being pulled to the default pose.
+    """
     posture = cfg.rewards["upper_body_posture"].params
     posture["asset_cfg"].joint_names = (_T1_HEAD,)
     for regime in ("std_standing", "std_walking", "std_running"):
-        posture[regime] = {_T1_HEAD: posture[regime][r"Head_.*"]}
-
+        posture[regime] = {_T1_HEAD: posture[regime][_T1_HEAD]}
     return cfg
 
 

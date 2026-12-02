@@ -139,7 +139,7 @@ def _joint(
 
 T1_KNEE = _joint(ACTUATOR_E8116, 5.0, 110.0)
 T1_HIP_PITCH = _joint(ACTUATOR_E8112, 5.0, 90.0)
-T1_HIP_ROLL = _joint(ACTUATOR_E6408, 5.0, 105.0)
+T1_HIP_ROLL = _joint(ACTUATOR_E6408, 5.0, ACTUATOR_E6408.effort_limit)
 T1_HIP_YAW = _joint(ACTUATOR_E6408, 5.0, 40.0)
 T1_WAIST = _joint(ACTUATOR_E6408, 5.0, 40.0)
 # ankle: parallel linkage of two E4315 motors, modeled as serial pitch and roll

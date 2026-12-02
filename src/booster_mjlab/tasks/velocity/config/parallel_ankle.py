@@ -74,22 +74,3 @@ def convert_to_parallel_ankle(
     cfg.sim.njmax += 100
 
     return cfg
-
-
-def with_parallel_amp_joints(
-    cfg: ManagerBasedRlEnvCfg, amp_joint_names: tuple[str, ...]
-) -> ManagerBasedRlEnvCfg:
-    """Narrow the AMP observation group to ``amp_joint_names``, which should hold the
-    serial-equivalent ankle DOFs.
-
-    The wrapper's ``.*_Ankle_.*`` pattern also matches the cranks and rods on this
-    model, which would widen the discriminator features past the motion dataset.
-    """
-    amp_group = cfg.observations["amp"]
-    for term in amp_group.terms.values():
-        # Only joint terms carry an asset_cfg; projected_gravity has no joint selection to narrow.
-        if "asset_cfg" in term.params:
-            term.params["asset_cfg"] = SceneEntityCfg(
-                "robot", joint_names=amp_joint_names
-            )
-    return cfg
